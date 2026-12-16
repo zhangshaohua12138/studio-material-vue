@@ -1,12 +1,15 @@
 import { computed, reactive, ref, watch } from 'vue'
 import { defaultSignColumns, normalizeSignColumns } from '../utils/signColumns.js'
 import {
+
   blankMeetingData,
   buildMeetingLibrary,
   createMeetingRecord,
   duplicateMeetingRecord,
   nextCurrentAfterDelete,
 } from '../utils/meetings.js'
+// structuredClone cannot clone Vue reactive proxies; state is JSON-safe
+function cloneData(v){ return v==null? v : JSON.parse(JSON.stringify(v)) }
 
 /* 本地缓存：多会议记录存浏览器 localStorage，不发任何网络请求。
    v2 结构：{ meetings: [{id, createdAt, updatedAt, data}], currentId }。
@@ -43,7 +46,7 @@ export const DEFAULTS = {
 
 /** 把任意来源的配置与默认值合并修复（老缓存/迁移数据都能平滑升级）。 */
 export function normalizeConfig(saved) {
-  const merged = { ...structuredClone(DEFAULTS), ...(saved && typeof saved === 'object' ? saved : {}) }
+  const merged = { ...cloneData(DEFAULTS), ...(saved && typeof saved === 'object' ? saved : {}) }
   if (typeof merged.list !== 'string') merged.list = DEFAULTS.list
   if (!Array.isArray(merged.printTypes)) merged.printTypes = [...DEFAULTS.printTypes]
   merged.paper = merged.paper === 'portrait' ? 'portrait' : 'landscape'
@@ -78,7 +81,7 @@ export function useLocalConfig() {
   const current = computed(
     () => meetings.value.find((m) => m.id === currentId.value) || meetings.value[0],
   )
-  const config = reactive(structuredClone(current.value.data))
+  const config = reactive(cloneData(current.value.data))
   const savedAt = ref(null)
   let timer = null
   let loading = false
@@ -103,7 +106,7 @@ export function useLocalConfig() {
   function syncCurrent(touch) {
     const record = current.value
     if (!record) return
-    record.data = structuredClone({ ...config })
+    record.data = cloneData({ ...config })
     if (touch) record.updatedAt = Date.now()
   }
 
@@ -121,7 +124,7 @@ export function useLocalConfig() {
 
   function loadIntoConfig(record) {
     loading = true
-    Object.assign(config, structuredClone(record.data))
+    Object.assign(config, cloneData(record.data))
     setTimeout(() => {
       loading = false
     }, 0)
@@ -172,7 +175,7 @@ export function useLocalConfig() {
   }
 
   function resetToDefaults() {
-    Object.assign(config, structuredClone(DEFAULTS))
+    Object.assign(config, cloneData(DEFAULTS))
   }
 
   return {

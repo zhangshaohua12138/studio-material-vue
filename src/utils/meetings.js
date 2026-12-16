@@ -1,3 +1,6 @@
+
+// structuredClone cannot clone Vue reactive proxies; state is JSON-safe
+function cloneData(v){ return v==null? v : JSON.parse(JSON.stringify(v)) }
 /* 多会议记录：纯数据逻辑（可独立测试）。
    每条会议 = { id, createdAt, updatedAt, data }，data 为整份配置
    （会议信息、名单文本、打印设置、签到表表头、打印勾选）。 */
@@ -7,7 +10,7 @@ export function newMeetingId(now = Date.now()) {
 }
 
 export function blankMeetingData(defaults, name) {
-  const data = structuredClone(defaults)
+  const data = cloneData(defaults)
   data.title = (name || '').trim() || '未命名会议'
   data.org = ''
   data.date = ''
@@ -17,7 +20,7 @@ export function blankMeetingData(defaults, name) {
 }
 
 export function createMeetingRecord(data, now = Date.now()) {
-  return { id: newMeetingId(now), createdAt: now, updatedAt: now, data: structuredClone(data) }
+  return { id: newMeetingId(now), createdAt: now, updatedAt: now, data: cloneData(data) }
 }
 
 /** 校验/修复一条会议记录；data 归一化由调用方传入的 normalizeData 负责。 */
@@ -63,7 +66,7 @@ export function buildMeetingLibrary({ v2raw, v1raw, defaults, normalizeData, now
       /* 继续走默认 */
     }
   }
-  const record = createMeetingRecord(structuredClone(defaults), now)
+  const record = createMeetingRecord(cloneData(defaults), now)
   return { meetings: [record], currentId: record.id, migrated: false }
 }
 
