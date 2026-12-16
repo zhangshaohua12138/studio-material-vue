@@ -178,16 +178,13 @@
   text-align: center;
 }
 /* 列宽由 colgroup 按表头配置的权重百分比决定，这里只管对齐 */
-.mt-table th.c-index,
 .mt-table td.c-index {
   text-align: center;
   font-family: var(--mt-mono);
 }
-.mt-table th.c-sign,
 .mt-table td.c-sign {
   text-align: left;
 }
-.mt-table th.c-seat,
 .mt-table td.c-seat {
   text-align: center;
   font-family: var(--mt-mono);
