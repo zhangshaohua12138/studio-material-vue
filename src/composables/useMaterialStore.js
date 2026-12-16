@@ -9,32 +9,56 @@ import { parsePeople, exportRosterCsv, exportSignCsv } from '../utils/people.js'
 export const MATERIAL_STORE_KEY = Symbol('material-store')
 
 export function createMaterialStore() {
-  const { config, savedAt, resetToDefaults } = useLocalConfig()
+  const {
+    config, savedAt, resetToDefaults,
+    meetings, currentId, currentMeeting,
+    switchMeeting, createMeeting, duplicateMeeting, deleteMeeting,
+  } = useLocalConfig()
 
   const people = computed(() => parsePeople(config.list))
   const paper = computed(() =>
     config.paper === 'portrait' ? { w: 210, h: 297 } : { w: 297, h: 210 },
   )
 
-  /* 页数统计（与各预览组件相同的分页算法） */
-  const pageCounts = computed(() => {
-    const n = people.value.length
+  /* 页数统计（与各预览组件相同的分页算法）；任意一份会议配置都能算 */
+  function calcPageCounts(cfg, n) {
     if (!n) return { cards: 0, sign: 0, badge: 0 }
-    const contentH = paper.value.h - 2 * config.margin
+    const p = cfg.paper === 'portrait' ? { w: 210, h: 297 } : { w: 297, h: 210 }
+    const contentH = p.h - 2 * cfg.margin
     const avail = Math.max(60, contentH - 30 - 12)
-    let want = parseInt(config.rows, 10) || 18
+    let want = parseInt(cfg.rows, 10) || 18
     const rowH = avail / want
     if (rowH < 6) want = Math.max(5, Math.floor(avail / 6))
     else if (rowH > 14) want = Math.ceil(avail / 14)
-    const contentW = paper.value.w - 2 * config.margin
+    const contentW = p.w - 2 * cfg.margin
     const cols = Math.max(1, Math.floor((contentW + 3) / 93))
     const badgeRows = Math.max(1, Math.floor((contentH + 3) / 133))
-    return {
-      cards: n,
-      sign: Math.ceil(n / want),
-      badge: Math.ceil(n / (cols * badgeRows)),
-    }
-  })
+    return { cards: n, sign: Math.ceil(n / want), badge: Math.ceil(n / (cols * badgeRows)) }
+  }
+  const pageCounts = computed(() => calcPageCounts(config, people.value.length))
+
+  /* 会议记录摘要：工作台列表用（人数/页数按各自配置算），最近修改在前 */
+  const meetingSummaries = computed(() =>
+    [...meetings.value]
+      .sort((a, b) => b.updatedAt - a.updatedAt)
+      .map((m) => {
+        const isCurrent = m.id === currentId.value
+        const count = isCurrent ? people.value.length : parsePeople(m.data.list).length
+        const pages = calcPageCounts(isCurrent ? config : m.data, count)
+        return {
+          id: m.id,
+          createdAt: m.createdAt,
+          updatedAt: m.updatedAt,
+          title: (isCurrent ? config.title : m.data.title) || '未命名会议',
+          org: isCurrent ? config.org : m.data.org,
+          date: isCurrent ? config.date : m.data.date,
+          place: isCurrent ? config.place : m.data.place,
+          peopleCount: count,
+          totalPages: pages.cards + pages.sign + pages.badge,
+          isCurrent,
+        }
+      }),
+  )
 
   const savedText = computed(() => {
     if (!savedAt.value) return '本地保存'
@@ -153,6 +177,14 @@ export function createMaterialStore() {
     exportRoster,
     exportSign,
     onReset,
+    meetings,
+    currentId,
+    currentMeeting,
+    meetingSummaries,
+    switchMeeting,
+    createMeeting,
+    duplicateMeeting,
+    deleteMeeting,
   }
 }
 

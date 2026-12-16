@@ -1,5 +1,6 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   Printer,
   Download,
@@ -9,6 +10,11 @@ import {
   View,
   DocumentChecked,
   Notebook,
+  Plus,
+  Search,
+  CopyDocument,
+  Delete,
+  Calendar,
 } from '@element-plus/icons-vue'
 import { useMaterialStore } from '../composables/useMaterialStore.js'
 import { columnTitle, visibleSignColumns } from '../utils/signColumns.js'
@@ -40,6 +46,72 @@ const printTypeLabels = computed(() =>
     .map((t) => ({ cards: '桌牌', sign: '签到表', badge: '参会证' })[t])
     .filter(Boolean),
 )
+
+/* 会议记录：每次会议都留一条，点哪条就切到哪条，
+   上面的卡片和右侧栏随之变成那场会议的内容。 */
+const meetingKeyword = ref('')
+const filteredMeetings = computed(() => {
+  const kw = meetingKeyword.value.trim().toLowerCase()
+  if (!kw) return store.meetingSummaries.value
+  return store.meetingSummaries.value.filter((m) =>
+    [m.title, m.org, m.place].some((v) => (v || '').toLowerCase().includes(kw)),
+  )
+})
+
+function formatUpdated(ts) {
+  const d = new Date(ts)
+  const pad = (n) => String(n).padStart(2, '0')
+  const today = new Date()
+  const sameDay = d.toDateString() === today.toDateString()
+  return sameDay
+    ? `今天 ${pad(d.getHours())}:${pad(d.getMinutes())}`
+    : `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
+function openMeeting(m) {
+  if (m.isCurrent) return
+  if (store.switchMeeting(m.id)) ElMessage.success(`已切换到「${m.title}」`)
+}
+
+async function onCreateMeeting() {
+  let name = ''
+  try {
+    const { value } = await ElMessageBox.prompt('给这场会议起个名字', '新建会议', {
+      confirmButtonText: '创建',
+      cancelButtonText: '取消',
+      inputPlaceholder: '例如：全区安全生产工作会议',
+      inputValue: '',
+    })
+    name = value || ''
+  } catch {
+    return
+  }
+  const record = store.createMeeting(name)
+  ElMessage.success(`已新建「${record.data.title}」，先填会议信息和名单`)
+  emit('navigate', 'meeting')
+}
+
+function onDuplicateMeeting(m) {
+  const copy = store.duplicateMeeting(m.id)
+  if (copy) ElMessage.success(`已复制为「${copy.data.title}」`)
+}
+
+async function onDeleteMeeting(m) {
+  if (store.meetings.value.length <= 1) {
+    ElMessage.warning('只剩这一场会议了，不能删除。')
+    return
+  }
+  try {
+    await ElMessageBox.confirm(
+      `删除会议记录「${m.title}」？它的名单和设置会一起删掉，不能恢复。`,
+      '删除会议',
+      { confirmButtonText: '删除', cancelButtonText: '取消', type: 'warning' },
+    )
+  } catch {
+    return
+  }
+  if (store.deleteMeeting(m.id)) ElMessage.success('已删除这条会议记录')
+}
 
 
 </script>
@@ -127,6 +199,78 @@ const printTypeLabels = computed(() =>
         </button>
       </div>
 
+      <!-- 会议记录：填满下方区域，每场会议一条，点开即切换 -->
+      <section class="meetings-panel">
+        <div class="meetings-head">
+          <div>
+            <div class="sec-title">会议记录</div>
+            <p class="meetings-sub">
+              共 {{ store.meetings.value.length }} 场会议，点任意一条就切换过去，
+              上面的信息、名单和预览都会跟着变。
+            </p>
+          </div>
+          <div class="meetings-tools">
+            <el-input
+              v-model="meetingKeyword"
+              placeholder="搜会议名称 / 主办单位"
+              clearable
+              class="meetings-search"
+            >
+              <template #prefix><el-icon><Search /></el-icon></template>
+            </el-input>
+            <el-button type="primary" @click="onCreateMeeting">
+              <el-icon><Plus /></el-icon>新建会议
+            </el-button>
+          </div>
+        </div>
+
+        <div v-if="filteredMeetings.length" class="meeting-list">
+          <article
+            v-for="m in filteredMeetings"
+            :key="m.id"
+            class="meeting-card"
+            :class="{ current: m.isCurrent }"
+            @click="openMeeting(m)"
+          >
+            <span class="meeting-icon"><el-icon :size="20"><Calendar /></el-icon></span>
+            <div class="meeting-main">
+              <div class="meeting-title-row">
+                <h3>{{ m.title }}</h3>
+                <span v-if="m.isCurrent" class="current-badge">当前会议</span>
+              </div>
+              <p class="meeting-meta">
+                {{ [m.org, m.date, m.place].filter(Boolean).join(' · ') || '还没填会议信息' }}
+              </p>
+              <p class="meeting-stats">
+                参会 <b>{{ m.peopleCount }}</b> 人 · 物料 <b>{{ m.totalPages }}</b> 页 ·
+                最近修改 {{ formatUpdated(m.updatedAt) }}
+              </p>
+            </div>
+            <div class="meeting-actions" @click.stop>
+              <el-button size="small" :disabled="m.isCurrent" @click="openMeeting(m)">
+                {{ m.isCurrent ? '已打开' : '打开' }}
+              </el-button>
+              <el-button size="small" @click="onDuplicateMeeting(m)">
+                <el-icon><CopyDocument /></el-icon>复制
+              </el-button>
+              <el-button
+                size="small"
+                type="danger"
+                plain
+                :disabled="store.meetings.value.length <= 1"
+                @click="onDeleteMeeting(m)"
+              >
+                <el-icon><Delete /></el-icon>删除
+              </el-button>
+            </div>
+          </article>
+        </div>
+        <el-empty
+          v-else
+          :description="meetingKeyword ? '没搜到这场会议，换个关键词试试' : '还没有会议记录，点右上角新建一场'"
+          :image-size="72"
+        />
+      </section>
     </div>
 
     <!-- 右侧栏 -->
@@ -435,6 +579,121 @@ const printTypeLabels = computed(() =>
   color: #42566b;
 }
 
+/* 会议记录 */
+.meetings-panel {
+  margin-top: 24px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(190, 215, 248, 0.55);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px -12px rgba(47, 123, 255, 0.18);
+  padding: 20px 22px 22px;
+}
+.meetings-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.meetings-sub {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: #7d90a6;
+}
+.meetings-tools {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.meetings-search {
+  width: 220px;
+}
+.meeting-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+}
+.meeting-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  border: 1px solid #e3edfa;
+  background: linear-gradient(140deg, #f7fbff, #ffffff 65%);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.meeting-card:hover {
+  border-color: #95bfff;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px -14px rgba(47, 123, 255, 0.45);
+}
+.meeting-card.current {
+  border-color: #2f7bff;
+  background: linear-gradient(140deg, #e3efff, #f2f8ff 70%);
+  cursor: default;
+}
+.meeting-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: linear-gradient(140deg, #4a9bff, #2f7bff);
+  flex: none;
+}
+.meeting-main {
+  flex: 1;
+  min-width: 0;
+}
+.meeting-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.meeting-title-row h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #16283c;
+}
+.current-badge {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #3b8cff, #2f7bff);
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+.meeting-meta {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #5b7189;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.meeting-stats {
+  margin: 5px 0 0;
+  font-size: 12.5px;
+  color: #7d90a6;
+}
+.meeting-stats b {
+  color: #f06423;
+  font-size: 14px;
+}
+.meeting-actions {
+  display: flex;
+  gap: 8px;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
 @media (max-width: 1180px) {
   .dashboard {
     grid-template-columns: minmax(0, 1fr);
@@ -449,6 +708,23 @@ const printTypeLabels = computed(() =>
   }
   .greeting {
     font-size: 23px;
+  }
+  .meetings-search {
+    width: 100%;
+  }
+  .meetings-tools {
+    width: 100%;
+  }
+  .meeting-card {
+    flex-wrap: wrap;
+  }
+  .meeting-actions {
+    width: 100%;
+    justify-content: flex-start;
+    padding-left: 58px;
+  }
+  .meeting-meta {
+    white-space: normal;
   }
 }
 .header-chips {

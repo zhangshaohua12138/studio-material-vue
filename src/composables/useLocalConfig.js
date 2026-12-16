@@ -1,10 +1,19 @@
-import { reactive, ref, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { defaultSignColumns, normalizeSignColumns } from '../utils/signColumns.js'
+import {
+  blankMeetingData,
+  buildMeetingLibrary,
+  createMeetingRecord,
+  duplicateMeetingRecord,
+  nextCurrentAfterDelete,
+} from '../utils/meetings.js'
 
-/* 本地缓存：整份配置（含名单文本与物料设置）存浏览器 localStorage，
-   不发任何网络请求。独立部署、离线打开都能用，刷新不丢。 */
+/* 本地缓存：多会议记录存浏览器 localStorage，不发任何网络请求。
+   v2 结构：{ meetings: [{id, createdAt, updatedAt, data}], currentId }。
+   旧版 v1 单份配置首次打开时自动迁移为第一条会议，内容不丢。 */
 
 export const STORAGE_KEY = 'studio-material-vue:config:v1'
+export const MEETINGS_KEY = 'studio-material-vue:meetings:v2'
 
 /** 与原版完全相同的默认值。 */
 export const DEFAULTS = {
@@ -24,63 +33,158 @@ export const DEFAULTS = {
     '吴秀兰,城西街道办事处,副主任,B-02',
     '郑国庆,区交通运输局,科长,B-03',
   ].join('\n'),
-  paper: 'landscape', // landscape 横向 / portrait 纵向
-  margin: 10, // 页边距 mm
-  cardSize: 18, // 桌牌字号 mm
-  rows: 18, // 签到表每页行数
+  paper: 'landscape',
+  margin: 10,
+  cardSize: 18,
+  rows: 18,
   printTypes: ['cards', 'sign', 'badge'],
-  signColumns: defaultSignColumns(), // 签到表表头（列名/显隐/顺序/宽度/自定义列）
+  signColumns: defaultSignColumns(),
 }
 
-function loadInitial() {
+/** 把任意来源的配置与默认值合并修复（老缓存/迁移数据都能平滑升级）。 */
+export function normalizeConfig(saved) {
+  const merged = { ...structuredClone(DEFAULTS), ...(saved && typeof saved === 'object' ? saved : {}) }
+  if (typeof merged.list !== 'string') merged.list = DEFAULTS.list
+  if (!Array.isArray(merged.printTypes)) merged.printTypes = [...DEFAULTS.printTypes]
+  merged.paper = merged.paper === 'portrait' ? 'portrait' : 'landscape'
+  merged.margin = Number(merged.margin) || DEFAULTS.margin
+  merged.cardSize = Number(merged.cardSize) || DEFAULTS.cardSize
+  merged.rows = Number(merged.rows) || DEFAULTS.rows
+  merged.signColumns = normalizeSignColumns(saved?.signColumns)
+  return merged
+}
+
+function loadLibrary() {
+  let v2raw = null
+  let v1raw = null
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return structuredClone(DEFAULTS)
-    const saved = JSON.parse(raw)
-    // 与默认值合并：以后新增字段时老缓存也能平滑升级；类型不对就回退默认
-    const merged = { ...structuredClone(DEFAULTS), ...saved }
-    if (typeof merged.list !== 'string') merged.list = DEFAULTS.list
-    if (!Array.isArray(merged.printTypes)) merged.printTypes = [...DEFAULTS.printTypes]
-    merged.paper = merged.paper === 'portrait' ? 'portrait' : 'landscape'
-    merged.margin = Number(merged.margin) || DEFAULTS.margin
-    merged.cardSize = Number(merged.cardSize) || DEFAULTS.cardSize
-    merged.rows = Number(merged.rows) || DEFAULTS.rows
-    merged.signColumns = normalizeSignColumns(saved.signColumns)
-    return merged
+    v2raw = localStorage.getItem(MEETINGS_KEY)
+    v1raw = localStorage.getItem(STORAGE_KEY)
   } catch {
-    return structuredClone(DEFAULTS)
+    /* 隐私模式读不到就用默认 */
   }
+  return buildMeetingLibrary({ v2raw, v1raw, defaults: DEFAULTS, normalizeData: normalizeConfig })
 }
 
 /**
- * 返回响应式 config；任何改动防抖 300ms 后写入 localStorage。
- * savedAt 为最近一次保存的时间（null 表示尚未保存过），供界面显示「本地已保存」。
+ * 返回当前会议的响应式 config（各页面照旧直接读写），
+ * 以及会议记录的增删切换。改动防抖 300ms 后写入 localStorage，
+ * 并同步进当前会议记录、刷新其 updatedAt。
  */
 export function useLocalConfig() {
-  const config = reactive(loadInitial())
+  const library = loadLibrary()
+  const meetings = ref(library.meetings)
+  const currentId = ref(library.currentId)
+  const current = computed(
+    () => meetings.value.find((m) => m.id === currentId.value) || meetings.value[0],
+  )
+  const config = reactive(structuredClone(current.value.data))
   const savedAt = ref(null)
   let timer = null
+  let loading = false
+
+  function persist() {
+    try {
+      localStorage.setItem(
+        MEETINGS_KEY,
+        JSON.stringify({ meetings: meetings.value, currentId: currentId.value }),
+      )
+      savedAt.value = new Date()
+    } catch {
+      /* 写不进去时静默失败，功能本身不受影响 */
+    }
+  }
+
+  function schedulePersist() {
+    clearTimeout(timer)
+    timer = setTimeout(persist, 300)
+  }
+
+  function syncCurrent(touch) {
+    const record = current.value
+    if (!record) return
+    record.data = structuredClone({ ...config })
+    if (touch) record.updatedAt = Date.now()
+  }
 
   watch(
     config,
     () => {
-      clearTimeout(timer)
-      timer = setTimeout(() => {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(config))
-          savedAt.value = new Date()
-        } catch {
-          // 隐私模式等场景写不进去时静默失败，功能本身不受影响
-        }
-      }, 300)
+      if (loading) return
+      syncCurrent(true)
+      schedulePersist()
     },
     { deep: true },
   )
 
-  /** 恢复默认（调用方负责先弹确认框）。 */
+  persist()
+
+  function loadIntoConfig(record) {
+    loading = true
+    Object.assign(config, structuredClone(record.data))
+    setTimeout(() => {
+      loading = false
+    }, 0)
+  }
+
+  function switchMeeting(id) {
+    if (id === currentId.value) return false
+    const target = meetings.value.find((m) => m.id === id)
+    if (!target) return false
+    syncCurrent(false)
+    currentId.value = id
+    loadIntoConfig(target)
+    persist()
+    return true
+  }
+
+  function createMeeting(name) {
+    syncCurrent(false)
+    const record = createMeetingRecord(blankMeetingData(DEFAULTS, name))
+    meetings.value = [record, ...meetings.value]
+    currentId.value = record.id
+    loadIntoConfig(record)
+    persist()
+    return record
+  }
+
+  function duplicateMeeting(id) {
+    syncCurrent(false)
+    const source = meetings.value.find((m) => m.id === id)
+    if (!source) return null
+    const copy = duplicateMeetingRecord(source)
+    const idx = meetings.value.findIndex((m) => m.id === id)
+    meetings.value = [...meetings.value.slice(0, idx + 1), copy, ...meetings.value.slice(idx + 1)]
+    persist()
+    return copy
+  }
+
+  function deleteMeeting(id) {
+    if (meetings.value.length <= 1) return false
+    const nextId = nextCurrentAfterDelete(meetings.value, id, currentId.value)
+    meetings.value = meetings.value.filter((m) => m.id !== id)
+    if (nextId !== currentId.value) {
+      currentId.value = nextId
+      loadIntoConfig(current.value)
+    }
+    persist()
+    return true
+  }
+
   function resetToDefaults() {
     Object.assign(config, structuredClone(DEFAULTS))
   }
 
-  return { config, savedAt, resetToDefaults }
+  return {
+    config,
+    savedAt,
+    resetToDefaults,
+    meetings,
+    currentId,
+    currentMeeting: current,
+    switchMeeting,
+    createMeeting,
+    duplicateMeeting,
+    deleteMeeting,
+  }
 }
