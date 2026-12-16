@@ -23,6 +23,8 @@ const pages = computed(() => pageCounts.value[props.type] || 0)
 
 const previewHost = ref(null)
 const fit = ref(1)
+/* 工具栏与纸面同宽：缩放后纸面像素宽，wrap 居中，两者左右边对齐 */
+const sheetWidthPx = computed(() => Math.round(((paper.value.w * 96) / 25.4) * fit.value))
 let resizeObserver = null
 
 function measureFit() {
@@ -45,6 +47,8 @@ watch(() => config.paper, () => nextTick(measureFit))
 
 <template>
   <section class="preview-page">
+   <div ref="previewHost" class="preview-measure">
+    <div class="preview-wrap" :style="{ width: sheetWidthPx + 'px' }">
     <div class="preview-bar">
       <span class="sec-title preview-title">{{ label }}预览</span>
       <span class="preview-meta">
@@ -74,7 +78,7 @@ watch(() => config.paper, () => nextTick(measureFit))
       class="empty-alert"
     />
 
-    <div ref="previewHost" class="preview-host">
+    <div class="preview-host">
       <div
         class="mt-doc"
         :data-paper="config.paper"
@@ -96,11 +100,20 @@ watch(() => config.paper, () => nextTick(measureFit))
         />
       </div>
     </div>
+    </div>
+   </div>
   </section>
 </template>
 
 <style scoped>
+.preview-measure { width: 100%; }
+.preview-wrap {
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: 0 auto;
+}
 .preview-bar {
+  box-sizing: border-box;
   display: flex;
   background: rgba(255, 255, 255, 0.92);
   border: 1px solid rgba(190, 215, 248, 0.55);

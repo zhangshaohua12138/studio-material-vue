@@ -145,7 +145,8 @@
   color: #fff;
 }
 :is(.admin-shell, .menu-drawer) .side-menu .el-sub-menu .el-menu-item {
-  margin-left: 14px;
+  margin-left: 6px;
+  padding-left: 20px !important;
   color: #7d90a6;
   font-size: 13.5px;
 }

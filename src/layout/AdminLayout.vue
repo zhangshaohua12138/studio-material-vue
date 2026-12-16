@@ -6,7 +6,7 @@ import { useMaterialStore } from '../composables/useMaterialStore.js'
 import { OFFICIAL_SITE_URL } from '../config.js'
 
 /* 管理端布局（参考教育平台后台视觉）：
-   鲜蓝渐变顶栏（标题 + 会议 meta 行 / 紫色药丸按钮 + 操作区）/
+   鲜蓝渐变顶栏（标题 / 紫色药丸按钮 + 操作区）/
    白色侧栏菜单（选中项蓝色药丸）/ 浅蓝渐变内容区。
    桌面侧栏可折叠成图标栏；窄屏收进抽屉，顶栏汉堡按钮打开。 */
 const props = defineProps({
@@ -17,7 +17,6 @@ const props = defineProps({
 const emit = defineEmits(['navigate', 'logout'])
 
 const store = useMaterialStore()
-const { config } = store
 
 const collapsed = ref(false)
 const drawerOpen = ref(false)
@@ -37,11 +36,6 @@ onMounted(() => {
 onBeforeUnmount(() => mediaQuery?.removeEventListener?.('change', onMediaChange))
 
 const asideWidth = computed(() => (collapsed.value ? '68px' : '220px'))
-
-/* 顶栏 meta 行：当前会议信息（随会议设置实时变化） */
-const headerMeta = computed(() =>
-  [config.title, config.org, config.date].filter(Boolean).join('　·　'),
-)
 
 function onSelect(index) {
   drawerOpen.value = false
@@ -73,12 +67,9 @@ function onSelect(index) {
           >
             <el-icon :size="20"><Expand v-if="collapsed" /><Fold v-else /></el-icon>
           </el-button>
-          <div class="header-heading">
-            <div class="header-title-row">
-              <el-icon class="header-book" :size="19"><Reading /></el-icon>
-              <span class="header-title">会议物料管理端</span>
-            </div>
-            <div class="header-meta">{{ headerMeta || '会议信息未填写' }}</div>
+          <div class="header-title-row">
+            <el-icon class="header-book" :size="19"><Reading /></el-icon>
+            <span class="header-title">会议物料管理端</span>
           </div>
         </div>
         <div class="header-right">
@@ -168,7 +159,7 @@ function onSelect(index) {
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding: 12px 20px;
+  padding: 10px 20px;
   color: #fff;
   background:
     radial-gradient(520px 160px at 92% -40%, rgba(255, 255, 255, 0.28), transparent 65%),
@@ -193,9 +184,6 @@ function onSelect(index) {
   background: rgba(255, 255, 255, 0.16);
   color: #fff;
 }
-.header-heading {
-  min-width: 0;
-}
 .header-title-row {
   display: flex;
   align-items: center;
@@ -209,15 +197,6 @@ function onSelect(index) {
   font-weight: 700;
   letter-spacing: 0.02em;
   white-space: nowrap;
-}
-.header-meta {
-  margin-top: 3px;
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.82);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 46vw;
 }
 .purple-pill {
   display: inline-flex;
@@ -329,10 +308,6 @@ function onSelect(index) {
   }
   .header-title {
     font-size: 15.5px;
-  }
-  .header-meta {
-    max-width: 38vw;
-    font-size: 11.5px;
   }
   .purple-pill {
     padding: 7px 12px;
