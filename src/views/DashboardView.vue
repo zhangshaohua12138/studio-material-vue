@@ -14,8 +14,8 @@ import { useMaterialStore } from '../composables/useMaterialStore.js'
 import { columnTitle, visibleSignColumns } from '../utils/signColumns.js'
 
 /* 工作台（参考教育平台首页）：
-   问候语 + 两张粉彩大卡（本次会议 / 物料概览）+ 快捷操作 chips +
-   页数环形/条形小图；右侧栏：粉彩统计小卡 + 物料清单 + 签到表表头。 */
+   问候语 + 两张粉彩大卡（本次会议 / 物料概览）+ 快捷操作 chips；
+   右侧栏：粉彩统计小卡 + 物料清单 + 签到表表头。 */
 const emit = defineEmits(['navigate'])
 const store = useMaterialStore()
 const { config, people, pageCounts } = store
@@ -27,7 +27,6 @@ const materials = computed(() => [
 ])
 const signHeaders = computed(() => visibleSignColumns(config.signColumns).map(columnTitle))
 const totalPages = computed(() => materials.value.reduce((s, m) => s + m.pages, 0))
-const maxPages = computed(() => Math.max(1, ...materials.value.map((m) => m.pages)))
 
 const miniStats = computed(() => [
   { label: '参会人数', value: people.value.length, unit: '人', page: 'roster', cls: 'mini-blue' },
@@ -43,16 +42,6 @@ const printTypeLabels = computed(() =>
 )
 
 
-/* 环形图：三类物料页数占比（纯 SVG，参考图的蓝/绿/橙圆环） */
-const R = 34
-const CIRC = 2 * Math.PI * R
-function ringDash(pages) {
-  const frac = totalPages.value ? pages / totalPages.value : 0
-  return `${(frac * CIRC).toFixed(1)} ${CIRC.toFixed(1)}`
-}
-function ringPct(pages) {
-  return totalPages.value ? Math.round((pages / totalPages.value) * 100) : 0
-}
 </script>
 
 <template>
@@ -138,42 +127,6 @@ function ringPct(pages) {
         </button>
       </div>
 
-      <!-- 页数小图：圆环 + 条形（参考报告页） -->
-      <section class="chart-card">
-        <div class="sec-title">物料页数</div>
-        <div class="chart-body">
-          <div class="rings">
-            <div v-for="m in materials" :key="m.key" class="ring-item">
-              <svg class="ring" viewBox="0 0 84 84" aria-hidden="true">
-                <circle cx="42" cy="42" :r="R" class="ring-track" />
-                <circle
-                  cx="42"
-                  cy="42"
-                  :r="R"
-                  class="ring-value"
-                  :stroke="m.color"
-                  :stroke-dasharray="ringDash(m.pages)"
-                />
-                <text x="42" y="46" class="ring-text">{{ ringPct(m.pages) }}%</text>
-              </svg>
-              <span class="ring-label">{{ m.label }} {{ m.pages }} 页</span>
-            </div>
-          </div>
-          <div class="bars">
-            <div class="sec-title bars-title">页数分布</div>
-            <div v-for="m in materials" :key="m.key" class="bar-row">
-              <span class="bar-label">{{ m.label }}</span>
-              <span class="bar-track">
-                <span
-                  class="bar-fill"
-                  :style="{ width: (m.pages / maxPages) * 100 + '%', background: m.color }"
-                ></span>
-              </span>
-              <span class="bar-num">{{ m.pages }}</span>
-            </div>
-          </div>
-        </div>
-      </section>
     </div>
 
     <!-- 右侧栏 -->
@@ -388,89 +341,6 @@ function ringPct(pages) {
   filter: brightness(1.06);
 }
 
-/* 页数小图 */
-.chart-card {
-  margin-top: 20px;
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid rgba(190, 215, 248, 0.55);
-  border-radius: 18px;
-  box-shadow: 0 10px 30px -12px rgba(47, 123, 255, 0.18);
-  padding: 18px 22px 22px;
-}
-.chart-body {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 36px;
-  align-items: center;
-  margin-top: 14px;
-}
-.rings {
-  display: flex;
-  gap: 22px;
-}
-.ring-item {
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-}
-.ring {
-  width: 86px;
-  height: 86px;
-  transform: rotate(-90deg);
-}
-.ring-track {
-  fill: none;
-  stroke: #e8f1fd;
-  stroke-width: 9;
-}
-.ring-value {
-  fill: none;
-  stroke-width: 9;
-  stroke-linecap: round;
-  transition: stroke-dasharray 0.4s ease;
-}
-.ring-text {
-  transform: rotate(90deg);
-  transform-origin: 42px 42px;
-  text-anchor: middle;
-  font-size: 14px;
-  font-weight: 700;
-  fill: #1d2b3a;
-}
-.ring-label {
-  font-size: 12.5px;
-  color: #7d90a6;
-}
-.bars-title {
-  margin-bottom: 14px;
-}
-.bar-row {
-  display: grid;
-  grid-template-columns: 52px minmax(0, 1fr) 28px;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
-  font-size: 13px;
-  color: #42566b;
-}
-.bar-track {
-  height: 12px;
-  border-radius: 6px;
-  background: #eef5ff;
-  overflow: hidden;
-}
-.bar-fill {
-  display: block;
-  height: 100%;
-  border-radius: 6px;
-  min-width: 0;
-  transition: width 0.4s ease;
-}
-.bar-num {
-  font-weight: 700;
-  color: #1d2b3a;
-}
-
 /* 右侧栏 */
 .side-panel {
   background: rgba(255, 255, 255, 0.94);
@@ -579,13 +449,6 @@ function ringPct(pages) {
   }
   .greeting {
     font-size: 23px;
-  }
-  .chart-body {
-    grid-template-columns: 1fr;
-    gap: 20px;
-  }
-  .rings {
-    justify-content: space-around;
   }
 }
 .header-chips {

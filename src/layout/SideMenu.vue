@@ -7,7 +7,6 @@ import {
   Postcard,
   List,
   Tickets,
-  Tools,
 } from '@element-plus/icons-vue'
 
 /* 左侧菜单：桌面侧栏与移动端抽屉共用同一份。 */
@@ -56,10 +55,6 @@ const emit = defineEmits(['select'])
         <template #title>参会证预览</template>
       </el-menu-item>
     </el-sub-menu>
-    <el-menu-item index="system">
-      <el-icon><Tools /></el-icon>
-      <template #title>系统设置</template>
-    </el-menu-item>
   </el-menu>
 </template>
 

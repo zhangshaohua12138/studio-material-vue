@@ -7,7 +7,6 @@ import DashboardView from './views/DashboardView.vue'
 import MeetingSettingsView from './views/MeetingSettingsView.vue'
 import RosterView from './views/RosterView.vue'
 import PreviewView from './views/PreviewView.vue'
-import SystemSettingsView from './views/SystemSettingsView.vue'
 import PrintHost from './components/PrintHost.vue'
 import { createMaterialStore, MATERIAL_STORE_KEY } from './composables/useMaterialStore.js'
 import { isAuthenticated, logout } from './composables/useAuth.js'
@@ -29,7 +28,6 @@ const PAGES = {
   'preview-cards': { title: '桌牌预览', crumb: ['物料预览'] },
   'preview-sign': { title: '签到表预览', crumb: ['物料预览'] },
   'preview-badge': { title: '参会证预览', crumb: ['物料预览'] },
-  system: { title: '系统设置', crumb: [] },
 }
 
 function pageFromHash() {
@@ -91,7 +89,6 @@ onBeforeUnmount(() => {
       <MeetingSettingsView v-else-if="page === 'meeting'" />
       <RosterView v-else-if="page === 'roster'" />
       <PreviewView v-else-if="previewType" :key="previewType" :type="previewType" @navigate="navigate" />
-      <SystemSettingsView v-else-if="page === 'system'" />
     </AdminLayout>
     <!-- 常驻打印区：屏幕隐藏，打印时只出勾选物料（见 PrintHost / material.css） -->
     <PrintHost />

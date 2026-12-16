@@ -86,12 +86,6 @@ function onSelect(index) {
             <el-icon :size="14"><Printer /></el-icon>
             <span>一键打印全部</span>
           </button>
-          <span
-            class="saved-text"
-            title="数据只保存在这台设备的浏览器里，刷新不丢"
-          >
-            {{ store.savedText.value }}
-          </span>
           <el-link
             class="official-link"
             :href="OFFICIAL_SITE_URL"
@@ -247,11 +241,6 @@ function onSelect(index) {
 .purple-pill:active {
   transform: translateY(1px);
 }
-.saved-text {
-  font-size: 12.5px;
-  color: rgba(255, 255, 255, 0.88);
-  white-space: nowrap;
-}
 .official-link {
   color: #fff;
   font-size: 13px;
@@ -315,10 +304,7 @@ function onSelect(index) {
 }
 
 @media (max-width: 1100px) {
-  .saved-text {
-    display: none;
   }
-}
 @media (max-width: 820px) {
   .admin-shell {
     padding: 0;
