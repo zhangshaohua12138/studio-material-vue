@@ -41,8 +41,15 @@ function addCustom(title = '备注') {
   config.signColumns = [...config.signColumns, makeCustomColumn(title)]
 }
 
-function removeCustom(index) {
-  config.signColumns = config.signColumns.filter((_, i) => i !== index)
+function removeColumn(index) {
+  if (config.signColumns.length <= 1) {
+    ElMessage.warning('至少保留一列')
+    return
+  }
+  const col = config.signColumns[index]
+  const rest = config.signColumns.filter((_, i) => i !== index)
+  if (col.visible && !rest.some((c) => c.visible)) rest[0].visible = true
+  config.signColumns = rest
 }
 
 function restoreDefault() {
@@ -118,15 +125,13 @@ function restoreDefault() {
         </label>
 
         <el-button
-          v-if="col.field === 'custom'"
           size="small"
           text
           type="danger"
           :icon="Delete"
-          title="删除这一列"
-          @click="removeCustom(i)"
+          title="删除这一列（恢复默认表头可找回）"
+          @click="removeColumn(i)"
         />
-        <span v-else class="col-del-spacer" />
       </div>
     </div>
 

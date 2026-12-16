@@ -25,7 +25,7 @@ function clampWidth(w, fallback = 2) {
 
 /**
  * 把本地缓存里的表头配置规整成可用数组（老缓存没有该字段时回默认）：
- * - 内置列只保留一份、缺失的补回末尾；自定义列保留；
+ * - 内置列只保留一份、缺失视为已删除不补回；自定义列保留；
  * - 空标题回退默认名（自定义列回退「自定义列」）；宽度钳到 1-5；
  * - 至少一列可见（全隐藏时强制显示姓名列）。
  */
@@ -61,9 +61,8 @@ export function normalizeSignColumns(saved) {
       })
     }
   }
-  for (const b of BUILTIN_COLUMNS) {
-    if (!seenBuiltin.has(b.id)) out.push({ ...b, visible: true })
-  }
+  // 内置列可删除：缺失即已删，不补回（恢复默认表头可找回）
+  if (!out.length) return defaultSignColumns()
   if (!out.some((c) => c.visible)) {
     const name = out.find((c) => c.id === 'name') || out[0]
     if (name) name.visible = true
