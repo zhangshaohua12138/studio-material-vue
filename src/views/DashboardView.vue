@@ -47,6 +47,13 @@ const printTypeLabels = computed(() =>
     .filter(Boolean),
 )
 
+function togglePrintType(key) {
+  const i = config.printTypes.indexOf(key)
+  if (i >= 0) config.printTypes.splice(i, 1)
+  else config.printTypes.push(key)
+}
+
+
 /* 会议记录：每次会议都留一条，点哪条就切到哪条，
    上面的卡片和右侧栏随之变成那场会议的内容。 */
 const meetingKeyword = ref('')
@@ -120,10 +127,6 @@ async function onDeleteMeeting(m) {
   <div class="dashboard">
     <!-- 中间主列 -->
     <div class="dash-center">
-      <h1 class="greeting">你好，我是<span class="greeting-accent">物料助手</span></h1>
-      <p class="greeting-sub">
-        一份名单，三样物料——桌牌、签到表、参会证我来帮您一键生成~
-      </p>
 
       <el-alert
         v-if="!people.length"
@@ -296,9 +299,16 @@ async function onDeleteMeeting(m) {
           <li v-for="m in materials" :key="m.key">
             <span class="dot" :style="{ background: m.color }"></span>
             {{ m.label }}：{{ m.pages }} 页
-            <span class="side-tag" :class="{ on: config.printTypes.includes(m.key) }">
-              {{ config.printTypes.includes(m.key) ? '已勾选打印' : '未勾选' }}
-            </span>
+            <button
+              type="button"
+              class="side-tag side-tag-btn"
+              :class="{ on: config.printTypes.includes(m.key) }"
+              :aria-pressed="config.printTypes.includes(m.key)"
+              :title="config.printTypes.includes(m.key) ? '点击取消打印' : '点击勾选打印'"
+              @click="togglePrintType(m.key)"
+            >
+              {{ config.printTypes.includes(m.key) ? '✓ 已勾选打印' : '未勾选' }}
+            </button>
           </li>
         </ul>
 
@@ -567,6 +577,13 @@ async function onDeleteMeeting(m) {
   background: #eef2f7;
   color: #94a6ba;
 }
+.side-tag-btn {
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.side-tag-btn:hover { border-color: #b9d4ff; color: #2f7bff; }
 .side-tag.on {
   background: #e3efff;
   color: #2f7bff;
