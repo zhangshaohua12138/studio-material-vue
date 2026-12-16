@@ -16,6 +16,9 @@ export function blankMeetingData(defaults, name) {
   data.date = ''
   data.place = ''
   data.list = ''
+  if (data.certificate && typeof data.certificate === 'object') {
+    data.certificate = { ...data.certificate, issuer: '', date: '', signOff: '' }
+  }
   return data
 }
 

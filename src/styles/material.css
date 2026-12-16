@@ -294,6 +294,101 @@
   white-space: nowrap;
 }
 
+
+/* ---------- 证书：固定横版 A4，一人一页 ---------- */
+.mt-doc .mt-sheet.mt-cert-sheet {
+  width: 297mm;
+  height: 210mm;
+}
+.mt-cert-frame {
+  position: relative;
+  flex: 1;
+  border: 0.7mm double #b08d3e;
+  outline: 0.25mm solid #d9c48a;
+  outline-offset: -3.2mm;
+  padding: 14mm 22mm 10mm;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  overflow: hidden;
+}
+.mt-cert-corner {
+  position: absolute;
+  width: 9mm;
+  height: 9mm;
+  border-color: #b08d3e;
+  border-style: solid;
+  border-width: 0;
+}
+.mt-cert-corner.tl { left: 2mm; top: 2mm; border-left-width: 0.7mm; border-top-width: 0.7mm; }
+.mt-cert-corner.tr { right: 2mm; top: 2mm; border-right-width: 0.7mm; border-top-width: 0.7mm; }
+.mt-cert-corner.bl { left: 2mm; bottom: 2mm; border-left-width: 0.7mm; border-bottom-width: 0.7mm; }
+.mt-cert-corner.br { right: 2mm; bottom: 2mm; border-right-width: 0.7mm; border-bottom-width: 0.7mm; }
+.mt-cert-title {
+  margin: 2mm 0 0;
+  font-family: var(--mt-serif);
+  font-size: var(--cert-title, 15mm);
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  text-indent: 0.32em;
+  line-height: 1.15;
+  color: #8a6a24;
+  white-space: nowrap;
+}
+.mt-cert-name {
+  margin-top: 10mm;
+  font-family: var(--mt-serif);
+  font-size: var(--cert-name, 13mm);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-indent: 0.18em;
+  line-height: 1.15;
+  color: #141413;
+  white-space: nowrap;
+  padding-bottom: 2.5mm;
+  border-bottom: 0.35mm solid #d9c48a;
+}
+.mt-cert-org {
+  margin: 4mm 0 0;
+  font-size: 4.6mm;
+  letter-spacing: 0.08em;
+  color: #4b5359;
+}
+.mt-cert-body {
+  margin: 9mm 0 0;
+  max-width: 205mm;
+  font-family: var(--mt-serif);
+  font-size: 6.2mm;
+  line-height: 1.9;
+  letter-spacing: 0.04em;
+  color: #2b2b28;
+  text-align: justify;
+  text-indent: 2em;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow: hidden;
+}
+.mt-cert-sign {
+  margin-top: auto;
+  align-self: flex-end;
+  min-width: 62mm;
+  text-align: center;
+  font-family: var(--mt-serif);
+  color: #2b2b28;
+}
+.mt-cert-signoff {
+  font-size: 5.6mm;
+  letter-spacing: 0.1em;
+  line-height: 1.5;
+}
+.mt-cert-date {
+  margin-top: 3mm;
+  font-size: 5mm;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+}
+
 /* ---------- 打印区：屏幕隐藏，打印时才出现 ---------- */
 .print-host {
   display: none;
@@ -352,5 +447,11 @@
   }
   .mt-badge .hole {
     border-color: #999 !important;
+  }
+  .mt-cert-frame,
+  .mt-cert-corner,
+  .mt-cert-name {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }

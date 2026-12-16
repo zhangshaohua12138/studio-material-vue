@@ -28,6 +28,7 @@ const PAGES = {
   'preview-cards': { title: '桌牌预览', crumb: ['物料预览'] },
   'preview-sign': { title: '签到表预览', crumb: ['物料预览'] },
   'preview-badge': { title: '参会证预览', crumb: ['物料预览'] },
+  'preview-cert': { title: '证书预览', crumb: ['物料预览'] },
 }
 
 function pageFromHash() {

@@ -30,6 +30,7 @@ const materials = computed(() => [
   { key: 'cards', label: '桌牌', pages: pageCounts.value.cards, page: 'preview-cards', color: '#2f7bff' },
   { key: 'sign', label: '签到表', pages: pageCounts.value.sign, page: 'preview-sign', color: '#4cc38a' },
   { key: 'badge', label: '参会证', pages: pageCounts.value.badge, page: 'preview-badge', color: '#f59e0b' },
+  { key: 'cert', label: '证书', pages: pageCounts.value.cert, page: 'preview-cert', color: '#b08d3e' },
 ])
 const signHeaders = computed(() => visibleSignColumns(config.signColumns).map(columnTitle))
 const totalPages = computed(() => materials.value.reduce((s, m) => s + m.pages, 0))
@@ -39,11 +40,12 @@ const miniStats = computed(() => [
   { label: '桌牌', value: pageCounts.value.cards, unit: '页', page: 'preview-cards', cls: 'mini-cream' },
   { label: '签到表', value: pageCounts.value.sign, unit: '页', page: 'preview-sign', cls: 'mini-green' },
   { label: '参会证', value: pageCounts.value.badge, unit: '页', page: 'preview-badge', cls: 'mini-pink' },
+  { label: '证书', value: pageCounts.value.cert, unit: '页', page: 'preview-cert', cls: 'mini-gold' },
 ])
 
 const printTypeLabels = computed(() =>
   config.printTypes
-    .map((t) => ({ cards: '桌牌', sign: '签到表', badge: '参会证' })[t])
+    .map((t) => ({ cards: '桌牌', sign: '签到表', badge: '参会证', cert: '证书' })[t])
     .filter(Boolean),
 )
 
@@ -167,7 +169,7 @@ async function onDeleteMeeting(m) {
           </div>
           <p class="overview-desc">
             桌牌 {{ pageCounts.cards }} 页、签到表 {{ pageCounts.sign }} 页、参会证
-            {{ pageCounts.badge }} 页。纸张 A4
+            {{ pageCounts.badge }} 页、证书 {{ pageCounts.cert }} 页。纸张 A4
             {{ config.paper === 'portrait' ? '纵向' : '横向' }}，页边距 {{ config.margin }}mm，
             打印内容{{ printTypeLabels.length ? '已勾选' + printTypeLabels.join('、') : '尚未勾选' }}。
           </p>
@@ -527,6 +529,7 @@ async function onDeleteMeeting(m) {
 .mini-cream { background: linear-gradient(150deg, #fdf0dd, #fff8ec); }
 .mini-green { background: linear-gradient(150deg, #dcf5e6, #f0fbf4); }
 .mini-pink { background: linear-gradient(150deg, #ffe3ef, #fff2f7); }
+.mini-gold { background: linear-gradient(150deg, #f7ecd2, #fdf8ec); grid-column: span 2; }
 .mini-label {
   font-size: 12.5px;
   color: #7d90a6;

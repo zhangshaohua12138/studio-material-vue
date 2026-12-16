@@ -22,7 +22,7 @@ export function createMaterialStore() {
 
   /* 页数统计（与各预览组件相同的分页算法）；任意一份会议配置都能算 */
   function calcPageCounts(cfg, n) {
-    if (!n) return { cards: 0, sign: 0, badge: 0 }
+    if (!n) return { cards: 0, sign: 0, badge: 0, cert: 0 }
     const p = cfg.paper === 'portrait' ? { w: 210, h: 297 } : { w: 297, h: 210 }
     const contentH = p.h - 2 * cfg.margin
     const avail = Math.max(60, contentH - 30 - 12)
@@ -33,7 +33,7 @@ export function createMaterialStore() {
     const contentW = p.w - 2 * cfg.margin
     const cols = Math.max(1, Math.floor((contentW + 3) / 93))
     const badgeRows = Math.max(1, Math.floor((contentH + 3) / 133))
-    return { cards: n, sign: Math.ceil(n / want), badge: Math.ceil(n / (cols * badgeRows)) }
+    return { cards: n, sign: Math.ceil(n / want), badge: Math.ceil(n / (cols * badgeRows)), cert: n }
   }
   const pageCounts = computed(() => calcPageCounts(config, people.value.length))
 
@@ -54,7 +54,7 @@ export function createMaterialStore() {
           date: isCurrent ? config.date : m.data.date,
           place: isCurrent ? config.place : m.data.place,
           peopleCount: count,
-          totalPages: pages.cards + pages.sign + pages.badge,
+          totalPages: pages.cards + pages.sign + pages.badge + pages.cert,
           isCurrent,
         }
       }),
@@ -79,12 +79,16 @@ export function createMaterialStore() {
         style.id = 'material-page-style'
         document.head.appendChild(style)
       }
-      style.textContent = `@page { size: A4 ${value === 'portrait' ? 'portrait' : 'landscape'}; margin: 0; }`
+      // 证书固定横版 A4：用命名页，与纵向物料同批打印也不冲突
+      style.textContent =
+        `@page { size: A4 ${value === 'portrait' ? 'portrait' : 'landscape'}; margin: 0; }` +
+        `@page certificate { size: A4 landscape; margin: 0; }` +
+        `.print-host .panel-view[data-type="cert"] .mt-sheet { page: certificate; }`
     },
     { immediate: true },
   )
 
-  /* 打印区（PrintHost）常驻渲染三类物料、屏幕上隐藏；
+  /* 打印区（PrintHost）常驻渲染四类物料、屏幕上隐藏；
      打印时只显示带 is-print 的类型，其余管理端界面全部隐藏（见 material.css）。 */
   function applyPrintSelection(types) {
     document.querySelectorAll('.print-host .panel-view').forEach((el) => {

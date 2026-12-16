@@ -1,5 +1,6 @@
 import { computed, reactive, ref, watch } from 'vue'
 import { defaultSignColumns, normalizeSignColumns } from '../utils/signColumns.js'
+import { defaultCertificate, normalizeCertificate } from '../utils/certificate.js'
 import {
 
   blankMeetingData,
@@ -42,6 +43,7 @@ export const DEFAULTS = {
   rows: 18,
   printTypes: ['cards', 'sign', 'badge'],
   signColumns: defaultSignColumns(),
+  certificate: defaultCertificate(),
 }
 
 /** 把任意来源的配置与默认值合并修复（老缓存/迁移数据都能平滑升级）。 */
@@ -49,11 +51,15 @@ export function normalizeConfig(saved) {
   const merged = { ...cloneData(DEFAULTS), ...(saved && typeof saved === 'object' ? saved : {}) }
   if (typeof merged.list !== 'string') merged.list = DEFAULTS.list
   if (!Array.isArray(merged.printTypes)) merged.printTypes = [...DEFAULTS.printTypes]
+  merged.printTypes = merged.printTypes.filter((t) =>
+    ['cards', 'sign', 'badge', 'cert'].includes(t),
+  )
   merged.paper = merged.paper === 'portrait' ? 'portrait' : 'landscape'
   merged.margin = Number(merged.margin) || DEFAULTS.margin
   merged.cardSize = Number(merged.cardSize) || DEFAULTS.cardSize
   merged.rows = Number(merged.rows) || DEFAULTS.rows
   merged.signColumns = normalizeSignColumns(saved?.signColumns)
+  merged.certificate = normalizeCertificate(saved?.certificate)
   return merged
 }
 
