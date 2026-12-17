@@ -74,7 +74,7 @@ function onSelect(index) {
         </div>
         <div class="header-right">
           <button type="button" class="purple-pill" @click="store.printAll">
-            <el-icon :size="14"><Printer /></el-icon>
+            <el-icon :size="16"><Printer /></el-icon>
             <span>一键打印全部</span>
           </button>
           <el-link
@@ -83,10 +83,11 @@ function onSelect(index) {
             target="_blank"
             :underline="false"
           >
-            <el-icon :size="15"><OfficeBuilding /></el-icon>
+            <el-icon :size="16"><OfficeBuilding /></el-icon>
             <span>返回官网</span>
           </el-link>
-          <el-button text class="logout-btn" :icon="SwitchButton" @click="emit('logout')">
+          <el-button text class="logout-btn" @click="emit('logout')">
+            <el-icon :size="16"><SwitchButton /></el-icon>
             <span class="logout-text">退出登录</span>
           </el-button>
         </div>
@@ -173,17 +174,28 @@ function onSelect(index) {
   gap: 12px;
   min-width: 0;
 }
-.header-right {
-  flex: none;
-}
-.icon-btn {
-  padding: 6px;
+.header-right { flex: none; gap: 24px; }
+.icon-btn { padding: 6px; color: #fff; }
+.icon-btn:hover { background: rgba(255, 255, 255, 0.16); color: #fff; }
+/* 顶栏右上角统一规范：14px / 500 / 图标 16px / 图文 gap 6px / 垂直居中 / 间距 24px */
+.official-link,
+.logout-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  margin: 0;
+  height: auto;
   color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
 }
-.icon-btn:hover {
-  background: rgba(255, 255, 255, 0.16);
-  color: #fff;
-}
+.official-link .el-icon,
+.logout-btn .el-icon { flex: none; font-size: 16px; }
+.official-link:hover,
+.logout-btn:hover { color: #fff; background: transparent; opacity: 0.85; }
 .header-title-row {
   display: flex;
   align-items: center;
@@ -206,8 +218,10 @@ function onSelect(index) {
   cursor: pointer;
   padding: 7px 16px;
   border-radius: 999px;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
   color: #fff;
   background: linear-gradient(135deg, #a855f7, #8b5cf6);
   box-shadow: 0 8px 18px -8px rgba(139, 92, 246, 0.8);
@@ -219,21 +233,6 @@ function onSelect(index) {
 }
 .purple-pill:active {
   transform: translateY(1px);
-}
-.official-link {
-  color: #fff;
-  font-size: 13px;
-  gap: 5px;
-}
-.official-link:hover {
-  color: #dbeafe;
-}
-.logout-btn {
-  color: #fff;
-}
-.logout-btn:hover {
-  background: rgba(255, 255, 255, 0.16);
-  color: #fff;
 }
 
 /* ---------- 主体 ---------- */
@@ -301,6 +300,9 @@ function onSelect(index) {
   .page-title {
     font-size: 19px;
     margin-bottom: 14px;
+  }
+  .header-right {
+    gap: 16px;
   }
   .official-link span,
   .logout-text {

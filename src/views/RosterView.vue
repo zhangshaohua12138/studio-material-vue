@@ -183,13 +183,15 @@ function confirmMerge() {
 .card-head {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
+  gap: 12px;
 }
 .people-count {
   font-size: 13px;
   font-weight: 600;
-  color: #2f7bff !important;
   color: #7d90a6;
+  white-space: nowrap;
+  flex: none;
 }
 .form-hint {
   margin-top: 6px;
@@ -201,7 +203,9 @@ function confirmMerge() {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
+  align-items: center;
 }
+.roster-actions .el-button { white-space: nowrap; }
 .roster-actions :deep(.el-button) {
   margin-left: 0;
 }

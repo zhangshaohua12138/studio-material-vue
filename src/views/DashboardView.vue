@@ -362,8 +362,11 @@ async function onDeleteMeeting(m) {
   display: grid;
   grid-template-columns: 1fr 1.15fr;
   gap: 18px;
+  align-items: stretch;
 }
 .pastel-card {
+  height: 100%;
+  box-sizing: border-box;
   border-radius: 18px;
   padding: 20px 22px;
   box-shadow: 0 14px 32px -16px rgba(47, 123, 255, 0.35);
@@ -470,6 +473,7 @@ async function onDeleteMeeting(m) {
   display: inline-flex;
   align-items: center;
   gap: 7px;
+  white-space: nowrap;
   padding: 9px 16px;
   border-radius: 999px;
   border: 1px solid rgba(190, 215, 248, 0.8);
@@ -510,8 +514,11 @@ async function onDeleteMeeting(m) {
   grid-template-columns: 1fr 1fr;
   gap: 12px;
   margin-top: 14px;
+  align-items: stretch;
 }
 .mini-card {
+  height: 100%;
+  box-sizing: border-box;
   border: 0;
   cursor: pointer;
   border-radius: 14px;
@@ -610,7 +617,7 @@ async function onDeleteMeeting(m) {
 }
 .meetings-head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
@@ -625,7 +632,9 @@ async function onDeleteMeeting(m) {
   gap: 10px;
   align-items: center;
   flex-wrap: wrap;
+  flex: none;
 }
+.meetings-tools .el-button { margin-left: 0; white-space: nowrap; }
 .meetings-search {
   width: 220px;
 }
@@ -680,7 +689,11 @@ async function onDeleteMeeting(m) {
   font-size: 16px;
   font-weight: 700;
   color: #16283c;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
+.current-badge { flex: none; white-space: nowrap; }
 .current-badge {
   font-size: 11.5px;
   font-weight: 700;
@@ -701,6 +714,9 @@ async function onDeleteMeeting(m) {
   margin: 5px 0 0;
   font-size: 12.5px;
   color: #7d90a6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .meeting-stats b {
   color: #f06423;
@@ -710,9 +726,11 @@ async function onDeleteMeeting(m) {
   display: flex;
   gap: 8px;
   flex: none;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  align-items: center;
   justify-content: flex-end;
 }
+.meeting-actions .el-button { margin-left: 0; white-space: nowrap; }
 
 @media (max-width: 1180px) {
   .dashboard {
@@ -740,9 +758,11 @@ async function onDeleteMeeting(m) {
   }
   .meeting-actions {
     width: 100%;
+    flex-wrap: wrap;
     justify-content: flex-start;
     padding-left: 58px;
   }
+  .meeting-stats { white-space: normal; }
   .meeting-meta {
     white-space: normal;
   }

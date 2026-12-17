@@ -177,7 +177,10 @@ watch([() => config.paper, () => props.type], () => nextTick(measureFit))
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
+  align-items: center;
+  flex: none;
 }
+.preview-actions .el-button { white-space: nowrap; }
 .preview-actions :deep(.el-button) {
   margin-left: 0;
 }
@@ -203,4 +206,5 @@ watch([() => config.paper, () => props.type], () => nextTick(measureFit))
 .cert-pager-select {
   width: 180px;
 }
+.cert-pager .el-button { margin-left: 0; white-space: nowrap; }
 </style>
