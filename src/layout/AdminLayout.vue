@@ -174,19 +174,30 @@ function onSelect(index) {
   gap: 12px;
   min-width: 0;
 }
-.header-right { flex: none; gap: 24px; }
-.icon-btn { padding: 6px; color: #fff; }
-.icon-btn:hover { background: rgba(255, 255, 255, 0.16); color: #fff; }
-/* 顶栏右上角统一规范：14px / 500 / 图标 16px / 图文 gap 6px / 垂直居中 / 间距 24px */
+.header-right { flex: none; gap: 8px; }
+.icon-btn {
+  padding: 6px;
+  color: #fff;
+  border-radius: 8px;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+/* 选择器加重：压过 Element Plus text 按钮自带的灰色 hover 底 */
+.admin-header .icon-btn.el-button:hover,
+.admin-header .icon-btn.el-button:focus-visible { background: rgba(255, 255, 255, 0.16); color: #fff; }
+.admin-header .icon-btn.el-button:active { background: rgba(255, 255, 255, 0.24); color: #fff; }
+/* 顶栏右上角统一规范：14px / 500 / 图标 16px / 图文 gap 6px / 垂直居中 / 项间距 8px（按钮自带 6px 10px 内边距） */
 .official-link,
 .logout-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 0;
+  padding: 6px 10px;
   margin: 0;
   height: auto;
+  border-radius: 8px;
+  background: transparent;
   color: #fff;
+  transition: background-color 0.18s ease, color 0.18s ease;
   font-size: 14px;
   font-weight: 500;
   line-height: 1;
@@ -194,8 +205,20 @@ function onSelect(index) {
 }
 .official-link .el-icon,
 .logout-btn .el-icon { flex: none; font-size: 16px; }
-.official-link:hover,
-.logout-btn:hover { color: #fff; background: transparent; opacity: 0.85; }
+/* hover：浅白半透明圆角底浮现，文字图标保持纯白（不再降透明度）；
+   选择器加重压过 Element Plus 自带灰色 hover 底 */
+.header-right .official-link.el-link:hover,
+.header-right .official-link.el-link:focus-visible,
+.header-right .logout-btn.el-button:hover,
+.header-right .logout-btn.el-button:focus-visible {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.16);
+}
+.header-right .official-link.el-link:active,
+.header-right .logout-btn.el-button:active {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.24);
+}
 .header-title-row {
   display: flex;
   align-items: center;
@@ -225,7 +248,7 @@ function onSelect(index) {
   color: #fff;
   background: linear-gradient(135deg, #a855f7, #8b5cf6);
   box-shadow: 0 8px 18px -8px rgba(139, 92, 246, 0.8);
-  transition: filter 0.15s ease, transform 0.15s ease;
+  transition: filter 0.18s ease, transform 0.18s ease;
   font-family: inherit;
 }
 .purple-pill:hover {
@@ -302,7 +325,7 @@ function onSelect(index) {
     margin-bottom: 14px;
   }
   .header-right {
-    gap: 16px;
+    gap: 4px;
   }
   .official-link span,
   .logout-text {
