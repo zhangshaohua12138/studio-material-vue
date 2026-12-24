@@ -54,14 +54,9 @@ function shake() {
   <div class="login-view">
     <!-- 左上角品牌 -->
     <div class="login-brandbar">
-      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
-        <rect x="8" y="8" width="6" height="6" fill="#1677ff" />
-        <rect x="18" y="8" width="6" height="6" fill="#7db8ff" />
-        <rect x="8" y="18" width="6" height="6" fill="#7db8ff" />
-        <rect x="18.9" y="18.9" width="4.2" height="4.2" fill="none" stroke="#1677ff" stroke-width="1.8" />
-      </svg>
-      <span class="brand-name">工作室</span>
-      <span class="brand-sub">GOV / ENTERPRISE</span>
+      <img class="brand-mark" src="../assets/logo.svg" alt="" />
+      <span class="brand-name">知几</span>
+      <span class="brand-sub">ZHIJI · zhī jī</span>
     </div>
 
     <div class="login-layout">
@@ -306,6 +301,8 @@ function shake() {
   width: 26px;
   height: 26px;
   align-self: center;
+  display: block;
+  border-radius: 4px;
 }
 .brand-name {
   font-size: 19px;
