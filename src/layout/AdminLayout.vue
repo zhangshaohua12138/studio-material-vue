@@ -73,7 +73,7 @@ function onSelect(index) {
           </div>
         </div>
         <div class="header-right">
-          <button type="button" class="purple-pill" @click="store.printAll">
+          <button type="button" class="print-pill" @click="store.printAll">
             <el-icon :size="16"><Printer /></el-icon>
             <span>一键打印全部</span>
           </button>
@@ -233,7 +233,7 @@ function onSelect(index) {
   letter-spacing: 0.02em;
   white-space: nowrap;
 }
-.purple-pill {
+.print-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -246,15 +246,15 @@ function onSelect(index) {
   line-height: 1;
   white-space: nowrap;
   color: #fff;
-  background: linear-gradient(135deg, #a855f7, #8b5cf6);
-  box-shadow: 0 8px 18px -8px rgba(139, 92, 246, 0.8);
+  background: linear-gradient(135deg, #3b8cff, #1f66e0);
+  box-shadow: 0 8px 18px -8px rgba(31, 102, 224, 0.55);
   transition: filter 0.18s ease, transform 0.18s ease;
   font-family: inherit;
 }
-.purple-pill:hover {
+.print-pill:hover {
   filter: brightness(1.08);
 }
-.purple-pill:active {
+.print-pill:active {
   transform: translateY(1px);
 }
 
@@ -334,7 +334,7 @@ function onSelect(index) {
   .header-title {
     font-size: 15.5px;
   }
-  .purple-pill {
+  .print-pill {
     padding: 7px 12px;
     font-size: 12.5px;
   }
